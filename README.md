@@ -26,6 +26,7 @@ Each game works offline once loaded and can be added to your phone's Home Screen
 - **[Pocket Pal](https://battlingamazons.github.io/card-games/pet/)** — virtual pet: feed it, play with it and put it to bed. Hunger, happiness and energy change in real time and the pet is saved between visits.
 - **[Orchard Catch](https://battlingamazons.github.io/card-games/catch/)** — slide a basket to catch falling fruit; dodge rocks, chase golden apples and combos, with a saved best score.
 - **[Canyon Dash](https://battlingamazons.github.io/card-games/dash/)** — endless runner: jump, slide and leap pits through a desert canyon that cycles from dusk to noon to night.
+- **[Clipper Rush](https://battlingamazons.github.io/card-games/barber/)** — 16-bit barbershop time management: seat customers, cut, shave, wash and sweep, hit the daily goal and upgrade the shop. Progress saves automatically.
 - **[Air Hockey](https://battlingamazons.github.io/card-games/hockey/)** — drag-to-play air hockey against a computer rival that gets tougher with each win in a row.
 - **[Scratch-Offs](https://battlingamazons.github.io/card-games/scratch/)** — scratch lottery tickets with your finger, match three to win; saved credit bank and unfinished tickets.
 - **[Craps](https://battlingamazons.github.io/card-games/craps/)** — pass / don't pass with free odds, place bets, field and prop bets; saved credit bank and table.
@@ -56,6 +57,7 @@ apps/
   catch/        Vite + vite-plugin-pwa app (canvas game)
   dash/         Vite + vite-plugin-pwa app (canvas game)
   hop/          Vite + vite-plugin-pwa app (canvas game)
+  barber/       Vite + vite-plugin-pwa app (canvas game)
   hockey/       Vite + vite-plugin-pwa app (canvas game)
   scratch/      Vite + vite-plugin-pwa app
   craps/        Vite + vite-plugin-pwa app
@@ -69,7 +71,7 @@ Each game is a self-contained PWA (installable, offline-capable) sharing only th
 
 ```
 npm install
-npm run dev --workspace=gin-rummy   # or solitaire / freecell / video-poker / blackjack / slots / roulette / keno / invaders / hockey / bricks / hop / dash / catch / pet / cop / cop8 / cop16 / farm / ramp / scratch / craps
+npm run dev --workspace=gin-rummy   # or solitaire / freecell / video-poker / blackjack / slots / roulette / keno / invaders / barber / hockey / bricks / hop / dash / catch / pet / cop / cop8 / cop16 / farm / ramp / scratch / craps
 ```
 
 ## Building
