@@ -124,10 +124,10 @@ function render() {
       </header>
       <main class="board" style="--cols:${COLS}">${cells}</main>
       <section class="panel">
-        <div class="clues">${clueLines}</div>
+        <div class="clues ${selEntries.length > 1 ? 'two' : ''}">${clueLines}</div>
         <div class="rack">${rack}</div>
         <div class="buttons">
-          <button class="btn check" data-act="check" ${anyPending && !busy ? '' : 'disabled'}>Check my letters</button>
+          <button class="btn check" data-act="check" ${anyPending && !busy ? '' : 'disabled'}>Check My Letters</button>
           <button class="btn alt" data-act="shuffle" ${anyPending || busy ? 'disabled' : ''}>Shuffle</button>
         </div>
       </section>

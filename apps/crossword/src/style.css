@@ -106,3 +106,12 @@ header { width: 100%; max-width: calc(var(--cell) * 8 + 20px); display: flex; al
 .ztxt { font-size: clamp(40px, 9vw, 76px); font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; }
 .zsmall { font-size: 24px; opacity: 0.7; }
 .zclose { font-size: 20px; opacity: 0.55; }
+
+/* the clue box keeps one fixed height; two clues sit side by side inside it */
+.clues { height: 66px; overflow: hidden; }
+.clues.two { flex-direction: row; align-items: center; gap: 10px; }
+.clues.two .cline { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 21px; line-height: 1.05; }
+.clues.two .cline + .cline { border-left: 3px solid #e3e8ef; padding-left: 10px; }
+.clues.two .cline small { font-size: 14px; }
+.clues.two .cline .big { font-size: 34px; line-height: 1; }
+.clues.two .cline .big + span { font-size: 14px; font-weight: 600; opacity: 0.65; }
