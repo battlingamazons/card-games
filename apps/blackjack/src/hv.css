@@ -1,0 +1,16 @@
+/* HomeView: smaller overlapping cards, tighter stacks. */
+html.hv .bj { gap: calc(var(--u) * 1); }
+html.hv .hand-block { gap: calc(var(--u) * 0.6); padding-top: 0; }
+html.hv .hand-label { font-size: calc(var(--u) * 3.2); line-height: 1.1; }
+html.hv .hand-label b { font-size: calc(var(--u) * 4.4); }
+html.hv .bj-row { min-height: calc(var(--u) * 21.5); padding: 0; }
+html.hv .bj-row .card, html.hv .bj-row .card-back { width: calc(var(--u) * 15); height: calc(var(--u) * 21.2); margin-left: calc(var(--u) * -5.5); }
+html.hv .bj-row.tight .card, html.hv .bj-row.tight .card-back { margin-left: calc(var(--u) * -8); }
+html.hv .bj-row .card:first-child, html.hv .bj-row .card-back:first-child { margin-left: 0; }
+html.hv .bj-row.empty { width: calc(var(--u) * 15); height: calc(var(--u) * 21.2); min-height: 0; }
+html.hv .bj-row .card .rank-top, html.hv .bj-row .card .rank-bottom { font-size: calc(var(--u) * 3.7); }
+html.hv .bj-row .card .suit-big { font-size: calc(var(--u) * 7.2); }
+html.hv .message { margin: 0; }
+html.hv .bj-actions { margin-top: auto; }
+html.hv .bj-actions button { max-width: none; }
+html.hv .bj-actions button.big { flex: 1.4; padding: 0 calc(var(--u) * 4); }

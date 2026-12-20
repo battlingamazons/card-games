@@ -401,3 +401,6 @@ body {
   text-align: center;
   padding: 2px 10px 6px;
 }
+
+/* Only shown in the HomeView layout (see hv.css). */
+.hv-only { display: none; }

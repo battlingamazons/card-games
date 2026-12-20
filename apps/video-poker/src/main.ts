@@ -23,6 +23,7 @@ function render() {
         <div class="score">
           <span>Credits: <b>${s.credits}</b></span>
           <span>Best: <b>${s.best}</b></span>
+          <span class="hv-only">Bet: <b>${s.bet}</b></span>
         </div>
         <button class="icon-btn" data-action="reset">↻ Reset</button>
       </div>

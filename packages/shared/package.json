@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./table.css": "./src/table.css"
+    "./table.css": "./src/table.css",
+    "./hv.css": "./src/hv.css"
   },
   "devDependencies": {
     "sharp": "^0.35.4"

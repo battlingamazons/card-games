@@ -1,0 +1,56 @@
+/* HomeView layout: a small, nearly square screen with no scrolling and rounded bottom corners.
+   Everything is sized in --u (1% of the shorter side, treating the screen as 4:3 at most) so the
+   whole table always fits. Each app adds its own rules in its hv.css. */
+
+html.hv {
+  --u: min(1dvh, 1.2dvw);
+  --corner: calc(var(--u) * 5);
+}
+
+html.hv,
+html.hv body { overflow: hidden; height: 100dvh; }
+
+html.hv #app { height: 100dvh; min-height: 0; overflow: hidden; }
+
+html.hv .table {
+  height: 100%;
+  justify-content: flex-start;
+  gap: calc(var(--u) * 1.4);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 3) calc(var(--u) * 5);
+}
+
+html.hv .install-hint { display: none; }
+
+/* Scoreboard */
+html.hv .scoreboard { padding: 0 calc(var(--u) * 1); font-size: calc(var(--u) * 3.6); min-height: calc(var(--u) * 7); }
+html.hv .scoreboard .score { gap: calc(var(--u) * 3.5); }
+html.hv .scoreboard .score b { font-size: calc(var(--u) * 4.4); }
+html.hv .icon-btn { font-size: calc(var(--u) * 3.2); padding: calc(var(--u) * 1) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2); }
+html.hv .hv-only { display: inline; }
+
+/* Buttons */
+/* Side padding keeps buttons clear of the rounded bottom corners. */
+html.hv .action-bar { min-height: 0; gap: calc(var(--u) * 2); margin-top: 0; padding: 0 calc(var(--u) * 5); }
+html.hv .action-bar button {
+  font-size: calc(var(--u) * 4.4);
+  padding: 0 calc(var(--u) * 3);
+  height: calc(var(--u) * 11);
+  border-radius: calc(var(--u) * 2.4);
+}
+html.hv .action-bar button.big { font-size: calc(var(--u) * 4.8); padding: 0 calc(var(--u) * 4); }
+
+/* Bet +/- steppers */
+html.hv .bet-line { font-size: calc(var(--u) * 3.6); min-height: 0; margin: 0; gap: calc(var(--u) * 3); }
+html.hv .bet-line b { font-size: calc(var(--u) * 5); min-width: 0; }
+html.hv .bet-line .step { width: calc(var(--u) * 9); height: calc(var(--u) * 9); font-size: calc(var(--u) * 5.5); }
+
+html.hv .message { font-size: calc(var(--u) * 4.6); min-height: calc(var(--u) * 6); margin: 0; line-height: 1.2; }
+
+/* Cards */
+html.hv .card { border-width: 1.5px; border-radius: calc(var(--u) * 1.4); padding: calc(var(--u) * 0.6) calc(var(--u) * 0.9); }
+
+/* Reset dialog */
+html.hv .modal { padding: calc(var(--u) * 3); max-width: 80%; }
+html.hv .modal h2 { font-size: calc(var(--u) * 5.5); margin: 0 0 calc(var(--u) * 1); }
+html.hv .modal .subtitle { font-size: calc(var(--u) * 3.8); margin-bottom: calc(var(--u) * 2); }
+html.hv .modal .buttons button { font-size: calc(var(--u) * 4.4); padding: calc(var(--u) * 2.4) calc(var(--u) * 4); }

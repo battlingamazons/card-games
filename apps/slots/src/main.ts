@@ -9,7 +9,6 @@ let animating = false;
 let shownCredits: number | null = null;
 
 const FACES = ['🍒', '🍋', '🔔', 'BAR', '💎', '7'];
-const ROW_H = 76;
 
 function faceHtml(id: number): string {
   const cls = id === 3 ? 'sym bar' : id === 5 ? 'sym seven' : 'sym';
@@ -24,6 +23,7 @@ function reelHtml(i: number): string {
 function placeReel(i: number, pos: number) {
   const strip = app.querySelector<HTMLElement>(`[data-reel="${i}"]`);
   if (!strip) return;
+  const rowH = strip.offsetHeight; // one symbol tall; set by CSS so HomeView can shrink it
   const base = Math.floor(pos);
   const frac = pos - base;
   strip.querySelectorAll<HTMLElement>('.row').forEach((row, r) => {
@@ -33,7 +33,7 @@ function placeReel(i: number, pos: number) {
       row.dataset.id = String(id);
       row.innerHTML = faceHtml(id);
     }
-    row.style.transform = `translateY(${(r - 2 - frac) * ROW_H}px)`;
+    row.style.transform = `translateY(${(r - 2 - frac) * rowH}px)`;
   });
 }
 

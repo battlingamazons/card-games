@@ -1,0 +1,18 @@
+/* HomeView: pay table in two columns, shorter reels (JS reads the row height from CSS). */
+html.hv .slots { gap: calc(var(--u) * 1.2); }
+html.hv .paytable { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 5); padding: calc(var(--u) * 0.8) calc(var(--u) * 2.5); font-size: calc(var(--u) * 3.3); border-radius: calc(var(--u) * 2); }
+html.hv .pay-row { padding: calc(var(--u) * 0.2) 0; }
+html.hv .pay-row .mini { font-size: calc(var(--u) * 3.6); min-width: calc(var(--u) * 7); }
+html.hv .pay-row .mini.bar { font-size: calc(var(--u) * 2.4); padding: 0 calc(var(--u) * 0.6); }
+html.hv .pay-row .mini.seven { font-size: calc(var(--u) * 4); }
+html.hv .machine { gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 1.6); margin: 0 auto; border-width: 2px; border-radius: calc(var(--u) * 3); }
+html.hv .reel { width: calc(var(--u) * 20); height: calc(var(--u) * 27); border-radius: calc(var(--u) * 1.6); }
+html.hv .reel-strip { top: calc(var(--u) * 9); height: calc(var(--u) * 9); }
+html.hv .row { height: calc(var(--u) * 9); }
+html.hv .sym { font-size: calc(var(--u) * 6.4); }
+html.hv .sym.bar { font-size: calc(var(--u) * 3.4); padding: calc(var(--u) * 1) calc(var(--u) * 2); }
+html.hv .sym.seven { font-size: calc(var(--u) * 8.4); }
+html.hv .message { margin: 0; }
+html.hv .bet-line .step { width: calc(var(--u) * 8); height: calc(var(--u) * 8); }
+html.hv .slot-actions { margin-top: auto; }
+html.hv .slot-actions button.big { padding: 0 calc(var(--u) * 4); font-size: calc(var(--u) * 5); }

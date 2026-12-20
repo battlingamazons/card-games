@@ -1,0 +1,16 @@
+/* HomeView: pay table in two columns, smaller cards, bet in the scoreboard. */
+html.hv .poker { gap: calc(var(--u) * 1.2); }
+html.hv .paytable { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 5); padding: calc(var(--u) * 0.8) calc(var(--u) * 2.5); font-size: calc(var(--u) * 3.3); border-radius: calc(var(--u) * 2); }
+html.hv .pay-row { padding: calc(var(--u) * 0.3) 0; }
+html.hv .pay-row.win { padding: calc(var(--u) * 0.3) calc(var(--u) * 1.5); margin: 0 calc(var(--u) * -1.5); }
+html.hv .paytable .pay-row:last-child { grid-column: 1; }
+html.hv .bet-line { display: none; }
+html.hv .poker-hand { gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 3) 0 0; }
+html.hv .slot { max-width: calc(var(--u) * 17); }
+html.hv .poker-hand .card .rank-top, html.hv .poker-hand .card .rank-bottom { font-size: calc(var(--u) * 3.8); }
+html.hv .poker-hand .card .suit-big { font-size: calc(var(--u) * 7); }
+html.hv .poker-hand .card.held { transform: translateY(calc(var(--u) * -1.6)); }
+html.hv .held-tag { height: calc(var(--u) * 3.4); margin-top: calc(var(--u) * 0.8); font-size: calc(var(--u) * 2.8); }
+html.hv .poker-actions { margin-top: auto; }
+html.hv .poker-actions button { max-width: none; }
+html.hv .poker-actions button.big { padding: 0 calc(var(--u) * 4); flex: 1.3; }
