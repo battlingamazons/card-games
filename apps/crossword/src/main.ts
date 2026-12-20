@@ -20,16 +20,16 @@ let showing = new Map<string, { cls: string; ch?: string }>(); // temporary look
 // ---- sizing: every size is worked out from the screen so it fits any iPad ----
 function resize() {
   const w = window.innerWidth;
-  const h = window.innerHeight;
+  const h = document.documentElement.clientHeight;
   const landscape = w > h * 1.05;
   let cell: number;
   let tile: number;
   if (landscape) {
-    cell = Math.min((h - 28) / ROWS, (w - 460) / COLS);
+    cell = Math.min((h - 44) / ROWS, (w - 460) / COLS);
     const panelW = w - cell * COLS - 72;
     tile = Math.min(cell * 0.98, (panelW - 4 * 10) / RACK);
   } else {
-    cell = Math.min((w - 20) / COLS, (h - 262) / (ROWS + 0.95));
+    cell = Math.min((w - 20) / COLS, (h - 276) / (ROWS + 0.95));
     tile = Math.min(cell * 0.95, (w - 40 - 4 * 10) / RACK);
   }
   const r = document.documentElement.style;

@@ -15,10 +15,10 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: #1f3b57; color: var(--ink); overflow: hidden; overscroll-behavior: none; position: fixed; inset: 0; width: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#app { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: manipulation; }
+#app { height: 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: manipulation; }
 button { font: inherit; color: inherit; border: 0; padding: 0; cursor: pointer; }
 
-.frame { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 10px 10px; }
+.frame { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 10px 18px; }
 
 /* header */
 header { width: 100%; max-width: calc(var(--cell) * 8 + 20px); display: flex; align-items: center; gap: 12px; min-height: 52px; }
