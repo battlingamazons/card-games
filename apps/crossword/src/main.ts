@@ -319,9 +319,31 @@ app.addEventListener('click', (e) => {
     selCell = null;
     selectWords(game.clueAt.get(clue.dataset.clue!) ?? []);
     render();
+    zoomClue(selEntries);
     return;
   }
+  const line = t.closest<HTMLElement>('.cline:not(.hint)');
+  if (line && selEntries.length) zoomClue(selEntries);
 });
+
+/** Show the clue(s) very large; tap anywhere to put it away. */
+function zoomClue(es: Entry[]) {
+  document.querySelector('.zoom')?.remove();
+  if (!es.length) return;
+  const el = document.createElement('div');
+  el.className = 'veil zoom';
+  el.innerHTML = `<div class="zoomcard">${es
+    .map((e) => {
+      const dir = e.dir === 'A' ? '→ across' : '↓ down';
+      const small = `${e.word.length} letters · ${dir}`;
+      return e.pic
+        ? `<div class="zc"><div class="zpic">${e.pic}</div><div class="zsmall">${small}</div></div>`
+        : `<div class="zc"><div class="ztxt">${e.clue}</div><div class="zsmall">${small}</div></div>`;
+    })
+    .join('')}<div class="zclose">Tap anywhere to close</div></div>`;
+  el.addEventListener('click', () => el.remove());
+  document.body.appendChild(el);
+}
 
 // ---- dragging a tile from the rack onto the board (tapping works too) ----
 let drag: { slot: number; ghost: HTMLElement; x0: number; y0: number; moved: boolean; id: number } | null = null;

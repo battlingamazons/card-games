@@ -96,3 +96,13 @@ header { width: 100%; max-width: calc(var(--cell) * 8 + 20px); display: flex; al
 .land .board { grid-area: board; align-self: center; }
 .land .panel { grid-area: panel; width: auto; max-width: none; justify-content: center; align-self: start; gap: 14px; }
 .land .say { font-size: 18px; }
+
+/* big clue view */
+.zoom { z-index: 30; }
+.zoomcard { background: #fff; color: #1b2430; border-radius: 28px; padding: 28px 24px; width: min(640px, 100%); max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 22px; text-align: center; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4); }
+.zc { display: flex; flex-direction: column; gap: 8px; }
+.zc + .zc { border-top: 3px solid #e3e8ef; padding-top: 22px; }
+.zpic { font-size: min(34vh, 60vw, 280px); line-height: 1.05; }
+.ztxt { font-size: clamp(40px, 9vw, 76px); font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; }
+.zsmall { font-size: 24px; opacity: 0.7; }
+.zclose { font-size: 20px; opacity: 0.55; }
