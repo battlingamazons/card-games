@@ -61,6 +61,10 @@ export class Sound {
   thud() {
     this.tone(150, 0, 0.18, 'sine', 0.2, 60);
   }
+  /** a sour little buzz: that house was on the naughty list */
+  bad() {
+    this.tone(220, 0, 0.3, 'sawtooth', 0.07, 110);
+  }
   win() {
     [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => this.tone(f, i * 0.13, 0.4));
   }

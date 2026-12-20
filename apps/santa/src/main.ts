@@ -40,6 +40,7 @@ interface House {
   cw: number;
   color: string;
   done: boolean;
+  naughty: boolean; // on the naughty list: no presents here!
   glow: number; // seconds of sparkle left
 }
 interface Tree {
@@ -81,6 +82,9 @@ let cool = 0;
 let say = { text: '', t: 0 };
 let time = 0;
 let endTimer = 0;
+let tipT = 0;
+let naughtyHits = 0;
+const niceCount = () => houses.filter((h) => !h.naughty).length;
 
 const HOUSE_COLORS = ['#c9674a', '#d9a066', '#6c8ebf', '#9c7bb5', '#7fb069', '#d96c8a'];
 
@@ -102,18 +106,24 @@ function startLevel(n: number) {
   for (let i = 0; i < N; i++) {
     const w = rnd(96, 128);
     const frac = rnd(0.22, 0.78);
-    houses.push({ x, w, h: rnd(40, 68), pk: rnd(24, 34), cx: x - 6 + (w + 12) * frac, cw, color: HOUSE_COLORS[Math.floor(Math.random() * HOUSE_COLORS.length)], done: false, glow: 0 });
+    houses.push({ x, w, h: rnd(40, 68), pk: rnd(24, 34), cx: x - 6 + (w + 12) * frac, cw, color: HOUSE_COLORS[Math.floor(Math.random() * HOUSE_COLORS.length)], done: false, naughty: false, glow: 0 });
     const next = x + w + gapFor(n) * rnd(0.85, 1.25);
     for (let k = 0; k < 2; k++) trees.push({ x: x + w + 24 + (next - x - w - 48) * (0.25 + 0.5 * k) + rnd(-10, 10), s: rnd(0.7, 1.2) });
     x = next;
   }
-  sack = N + SPARE;
+  // from level 2 some houses are on the naughty list; never the very first one
+  const bad = n < 2 ? 0 : Math.min(1 + Math.floor((n - 2) / 2), Math.floor(N / 3));
+  const idx = houses.map((_, i) => i).slice(1);
+  for (let k = 0; k < bad && idx.length; k++) houses[idx.splice(Math.floor(Math.random() * idx.length), 1)[0]].naughty = true;
+  sack = houses.length - bad + SPARE;
   delivered = 0;
   cam = 0;
   speed = speedFor(n);
   cool = 0;
+  naughtyHits = 0;
   endTimer = 0;
   say = { text: '', t: 0 };
+  tipT = bad ? 6 : 0;
   phase = 'play';
   updateHud();
   showOverlay();
@@ -253,7 +263,7 @@ function drawTree(sx: number, s: number) {
 function drawHouse(h: House, sx: number) {
   const top = G - h.h;
   // walls
-  ctx.fillStyle = h.color;
+  ctx.fillStyle = h.naughty ? '#4b4660' : h.color;
   ctx.fillRect(sx, top, h.w, h.h);
   ctx.fillStyle = 'rgba(0,0,0,0.12)';
   ctx.fillRect(sx, G - 6, h.w, 6);
@@ -285,15 +295,22 @@ function drawHouse(h: House, sx: number) {
   ctx.fillStyle = '#f4f8ff';
   rr(cx - h.cw / 2, ct - 6, h.cw, 11, 5);
   ctx.fill();
-  ctx.fillStyle = h.done ? '#ffb020' : '#1a1020';
+  ctx.fillStyle = h.done ? '#ffb020' : h.naughty ? '#8a1020' : '#1a1020';
   rr(cx - h.cw / 2 + 5, ct - 3, h.cw - 10, 6, 3);
   ctx.fill();
+  if (h.naughty) {
+    ctx.font = '30px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('😈', cx, ct - 14 + Math.sin(time * 4 + h.x) * 3);
+    ctx.textAlign = 'start';
+  }
   // windows and door
-  const lit = h.done;
+  const lit = h.done && !h.naughty;
   const win = (wx: number) => {
-    ctx.fillStyle = lit ? '#ffd966' : '#40527a';
-    if (lit) {
-      ctx.shadowColor = '#ffd966';
+    ctx.fillStyle = lit ? '#ffd966' : h.naughty ? '#e0344a' : '#40527a';
+    if (lit || h.naughty) {
+      ctx.shadowColor = lit ? '#ffd966' : '#e0344a';
       ctx.shadowBlur = 14;
     }
     rr(wx, top + 14, 20, 22, 3);
@@ -506,16 +523,16 @@ function drawSleigh(x: number, y: number) {
     ctx.font = '800 20px ui-rounded, -apple-system, sans-serif';
     const tw = ctx.measureText(say.text).width + 24;
     ctx.fillStyle = '#fff';
-    rr(x - 10, y - 92, tw, 34, 14);
+    rr(x + 90, y + 40, tw, 34, 14);
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(x + 6, y - 58);
-    ctx.lineTo(x + 18, y - 58);
-    ctx.lineTo(x + 14, y - 48);
+    ctx.moveTo(x + 104, y + 41);
+    ctx.lineTo(x + 118, y + 41);
+    ctx.lineTo(x + 96, y + 26);
     ctx.fill();
-    ctx.fillStyle = '#c62828';
+    ctx.fillStyle = say.text === 'Naughty list!' ? '#444' : '#c62828';
     ctx.textBaseline = 'middle';
-    ctx.fillText(say.text, x + 2, y - 74);
+    ctx.fillText(say.text, x + 102, y + 58);
     ctx.restore();
   }
 }
@@ -550,21 +567,41 @@ function render() {
     ctx.stroke();
     ctx.restore();
   }
-  // chimneys glow when they are right under the sleigh
+  // a green arrow when a chimney is right under the sleigh; a red cross on the naughty list
   for (const h of houses) {
     if (h.done) continue;
     const d = h.cx - cam - (SX + 4);
     if (Math.abs(d) < h.cw / 2 + 10 && phase === 'play') {
       const ct = chimneyTop(h, G);
       ctx.save();
-      ctx.shadowColor = '#7dff9a';
-      ctx.shadowBlur = 18;
-      ctx.fillStyle = '#7dff9a';
-      ctx.beginPath();
-      ctx.moveTo(SX + 4, ct - 12);
-      ctx.lineTo(SX - 6, ct - 28);
-      ctx.lineTo(SX + 14, ct - 28);
-      ctx.fill();
+      if (h.naughty) {
+        const yy = ct - 34;
+        ctx.shadowColor = '#ff4d4d';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = '#e53e3e';
+        ctx.beginPath();
+        ctx.arc(SX + 4, yy, 14, 0, 7);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(SX - 2, yy - 6);
+        ctx.lineTo(SX + 10, yy + 6);
+        ctx.moveTo(SX + 10, yy - 6);
+        ctx.lineTo(SX - 2, yy + 6);
+        ctx.stroke();
+      } else {
+        ctx.shadowColor = '#7dff9a';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#7dff9a';
+        ctx.beginPath();
+        ctx.moveTo(SX + 4, ct - 12);
+        ctx.lineTo(SX - 6, ct - 28);
+        ctx.lineTo(SX + 14, ct - 28);
+        ctx.fill();
+      }
       ctx.restore();
     }
   }
@@ -624,6 +661,11 @@ function step(dt: number) {
   time += dt;
   cool = Math.max(0, cool - dt);
   say.t = Math.max(0, say.t - dt);
+  if (tipT > 0) {
+    tipT = Math.max(0, tipT - dt);
+    const el = document.querySelector('#tip');
+    if (el) el.textContent = tipT > 0 ? 'Skip the 😈 naughty houses!' : '';
+  }
   for (const s of sparks) {
     s.x += s.vx * dt;
     s.y += s.vy * dt;
@@ -647,6 +689,23 @@ function step(dt: number) {
           if (p.x < h.x - 12 || p.x > h.x + h.w + 12) continue;
           const ct = chimneyTop(h, G);
           const inMouth = Math.abs(p.x - h.cx) <= h.cw / 2 + 4;
+          if (!h.done && h.naughty && inMouth && py < ct + 2 && p.y >= ct) {
+            // the naughty list: the present is thrown back out as coal
+            h.done = true;
+            delivered = Math.max(0, delivered - 1);
+            naughtyHits++;
+            p.state = 'bounce';
+            p.t = 0;
+            p.y = ct - 4;
+            p.vy = -430;
+            p.vx = rnd(-90, 90);
+            p.color = '#2b2b30';
+            sound.bad();
+            sparkle(h.cx, ct - 6, 14, ['#555555', '#e53e3e', '#222222']);
+            say = { text: 'Naughty list!', t: 1.4 };
+            updateHud();
+            break;
+          }
           if (!h.done && inMouth && py < ct + 2 && p.y >= ct) {
             p.state = 'in';
             p.t = 0;
@@ -712,7 +771,7 @@ function starsFor(n: number, got: number) {
 
 function finish() {
   phase = 'done';
-  const n = houses.length;
+  const n = niceCount();
   const s = starsFor(n, delivered);
   if (s > 0) {
     save.stars[level] = Math.max(save.stars[level] ?? 0, s);
@@ -734,7 +793,7 @@ function loop(now: number) {
 }
 
 function hudHtml() {
-  return `<div class="pill" id="lv">Level ${level}</div><div class="pill" id="hs">🏠 ${delivered}/${houses.length || housesFor(level)}</div><div class="pill" id="sk">🎁 ${sack}</div><div class="sp"></div><button class="ibtn" data-act="menu" aria-label="Menu">☰</button>`;
+  return `<div class="pill" id="lv">Level ${level}</div><div class="pill" id="hs">🏠 ${delivered}/${houses.length ? niceCount() : housesFor(level)}</div><div class="pill" id="sk">🎁 ${sack}</div><div class="sp"></div><button class="ibtn" data-act="menu" aria-label="Menu">☰</button>`;
 }
 function updateHud() {
   const h = document.querySelector('.hud');
@@ -744,7 +803,7 @@ function updateHud() {
 let menuOpen = false;
 function showOverlay() {
   const o = document.querySelector<HTMLElement>('#overlay')!;
-  const n = houses.length || housesFor(level);
+  const n = houses.length ? niceCount() : housesFor(level);
   if (menuOpen) {
     o.innerHTML = `<div class="veil"><div class="dialog">
       <h2>Menu</h2>
@@ -758,7 +817,7 @@ function showOverlay() {
       <div class="big">🎅🛷</div>
       <h2>Santa Run</h2>
       <p>Tap the screen when Santa is right over a chimney to drop a present down it.</p>
-      <p>Watch for the green arrow, it shows when to tap!</p>
+      <p>Watch for the green arrow, it shows when to tap! Skip the 😈 naughty houses, they only get coal.</p>
       <button class="btn go" data-act="play">${save.level > 1 ? `Play level ${save.level}` : 'Play'}</button>
     </div></div>`;
   } else if (phase === 'done') {
@@ -767,7 +826,7 @@ function showOverlay() {
     o.innerHTML = `<div class="veil"><div class="dialog">
       <div class="stars">${[1, 2, 3].map((i) => `<span class="${i <= s ? '' : 'off'}">⭐</span>`).join('')}</div>
       <h2>${s === 3 ? 'Perfect delivery!' : ok ? 'Nice work, Santa!' : 'So close!'}</h2>
-      <p>${delivered} of ${n} houses got a present.${ok ? '' : ' Try again!'}</p>
+      <p>${delivered} of ${n} good houses got a present.${ok ? '' : ' Try again!'}</p>${naughtyHits ? `<p class="sub">😈 ${naughtyHits} on the naughty list got presents</p>` : ''}
       ${ok ? `<button class="btn go" data-act="next">Next level</button><button class="btn alt" data-act="restart">Play this level again</button>` : `<button class="btn go" data-act="restart">Try again</button>`}
     </div></div>`;
   } else o.innerHTML = '';
