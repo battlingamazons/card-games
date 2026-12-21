@@ -121,11 +121,11 @@ function startLevel(n: number) {
   flash = 0;
   let x = 950;
   for (let i = 0; i < N; i++) {
-    const w = rnd(96, 128);
+    const w = rnd(96, 128) * Math.min(hs, 1.6);
     const frac = rnd(0.22, 0.78);
-    houses.push({ x, w, h: rnd(40, 68), pk: rnd(24, 34), cx: x - 6 + (w + 12) * frac, cw, color: HOUSE_COLORS[Math.floor(Math.random() * HOUSE_COLORS.length)], done: false, naughty: false, glow: 0 });
+    houses.push({ x, w, h: rnd(40, 68) * hs, pk: rnd(24, 34) * hs, cx: x - 6 + (w + 12) * frac, cw, color: HOUSE_COLORS[Math.floor(Math.random() * HOUSE_COLORS.length)], done: false, naughty: false, glow: 0 });
     const next = x + w + gapFor(n) * rnd(0.85, 1.25);
-    for (let k = 0; k < 2; k++) trees.push({ x: x + w + 24 + (next - x - w - 48) * (0.25 + 0.5 * k) + rnd(-10, 10), s: rnd(0.7, 1.2) });
+    for (let k = 0; k < 2; k++) trees.push({ x: x + w + 24 + (next - x - w - 48) * (0.25 + 0.5 * k) + rnd(-10, 10), s: rnd(0.7, 1.2) * hs });
     x = next;
   }
   // from level 2 some houses are on the naughty list; never the very first one
@@ -162,6 +162,7 @@ let H = 320;
 let G = 296;
 let SX = 150;
 let SY = 60;
+let hs = 1; // how tall the houses and trees are drawn
 let scale = 1;
 let dpr = 1;
 const stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random() * 0.7, r: rnd(0.8, 2), ph: Math.random() * 6 }));
@@ -174,12 +175,14 @@ function resize() {
   const ch = document.documentElement.clientHeight;
   canvas.width = Math.floor(cw * dpr);
   canvas.height = Math.floor(ch * dpr);
-  scale = Math.min(cw / 380, ch / 360);
+  scale = ch > cw ? cw / 320 : Math.min(cw / 380, ch / 360);
   W = cw / scale;
   H = ch / scale;
   G = H - 26;
   SX = Math.min(W * 0.3, 200);
-  SY = Math.max(108, G - 215); // always about the same height above the rooftops
+  // on tall screens the town grows taller so the sky is used
+  hs = Math.max(1, Math.min(2.2, (0.62 * H - 156) / 102));
+  SY = Math.max(108, G - (102 * hs + 130)); // just above the tallest chimney, so it is always a short drop // always about the same height above the rooftops
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 200));
@@ -324,20 +327,22 @@ function drawHouse(h: House, sx: number) {
   }
   // windows and door
   const lit = h.done && !h.naughty;
-  const win = (wx: number) => {
+  const win = (wx: number, wy: number) => {
     ctx.fillStyle = lit ? '#ffd966' : h.naughty ? '#e0344a' : '#40527a';
     if (lit || h.naughty) {
       ctx.shadowColor = lit ? '#ffd966' : '#e0344a';
       ctx.shadowBlur = 14;
     }
-    rr(wx, top + 14, 20, 22, 3);
+    rr(wx, wy, 20, 22, 3);
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.fillRect(wx + 9, top + 14, 2, 22);
+    ctx.fillRect(wx + 9, wy, 2, 22);
   };
-  win(sx + 12);
-  win(sx + h.w - 32);
+  for (let wy = top + 14; wy + 22 <= G - 14; wy += 36) {
+    win(sx + 12, wy);
+    win(sx + h.w - 32, wy);
+  }
   ctx.fillStyle = '#5a3d2b';
   rr(sx + h.w / 2 - 9, G - 30, 18, 30, 3);
   ctx.fill();
