@@ -55,7 +55,8 @@ export class Sound {
   }
   /** sleigh bells and a chime: a present went down the chimney */
   score() {
-    [1319, 1568, 2093].forEach((f, i) => this.tone(f, i * 0.07, 0.35, 'triangle', 0.1));
+    [1047, 1319, 1568, 2093, 2637].forEach((f, i) => this.tone(f, i * 0.07, 0.45, 'triangle', 0.13));
+    this.tone(262, 0, 0.3, 'sine', 0.12);
   }
   /** a soft thud: it missed the chimney */
   thud() {

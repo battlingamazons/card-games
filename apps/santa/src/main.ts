@@ -83,6 +83,17 @@ let say = { text: '', t: 0 };
 let time = 0;
 let endTimer = 0;
 let tipT = 0;
+interface Pop {
+  x: number; // world x
+  y: number;
+  text: string;
+  color: string;
+  size: number;
+  t: number;
+  ring: boolean;
+}
+let pops: Pop[] = [];
+let flash = 0; // green wash after a delivery
 let naughtyHits = 0;
 const niceCount = () => houses.filter((h) => !h.naughty).length;
 
@@ -102,6 +113,8 @@ function startLevel(n: number) {
   trees = [];
   presents = [];
   sparks = [];
+  pops = [];
+  flash = 0;
   let x = 950;
   for (let i = 0; i < N; i++) {
     const w = rnd(96, 128);
@@ -626,6 +639,40 @@ function render() {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+  // big messages and rings over the chimneys
+  for (const q of pops) {
+    const sx = q.x - cam;
+    if (q.ring) {
+      const k = Math.min(1, q.t / 0.6);
+      ctx.strokeStyle = `rgba(125,255,154,${1 - k})`;
+      ctx.lineWidth = 6 * (1 - k) + 1;
+      ctx.beginPath();
+      ctx.arc(sx, q.y + 14, 14 + k * 70, 0, 7);
+      ctx.stroke();
+    }
+    const a = q.t < 1.1 ? 1 : Math.max(0, 1 - (q.t - 1.1) / 0.4);
+    const size = q.size * (1 + 0.35 * Math.max(0, 1 - q.t * 5));
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = `900 ${size}px ui-rounded, -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#10204a';
+    const yy = q.y - q.t * 34;
+    ctx.strokeText(q.text, sx, yy);
+    ctx.fillStyle = q.color;
+    ctx.fillText(q.text, sx, yy);
+    ctx.restore();
+  }
+  if (flash > 0) {
+    const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    g.addColorStop(0, 'rgba(125,255,154,0)');
+    g.addColorStop(1, `rgba(125,255,154,${flash * 0.5})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
   // falling snow
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   for (const f of flakes) {
@@ -673,6 +720,9 @@ function step(dt: number) {
     s.life -= dt;
   }
   sparks = sparks.filter((s) => s.life > 0);
+  for (const q of pops) q.t += dt;
+  pops = pops.filter((q) => q.t < 1.5);
+  flash = Math.max(0, flash - dt * 2.2);
   for (const h of houses) h.glow = Math.max(0, h.glow - dt);
 
   if (phase === 'play') {
@@ -703,6 +753,7 @@ function step(dt: number) {
             sound.bad();
             sparkle(h.cx, ct - 6, 14, ['#555555', '#e53e3e', '#222222']);
             say = { text: 'Naughty list!', t: 1.4 };
+            pops.push({ x: h.cx, y: ct - 40, text: 'Coal! -1', color: '#ff6b6b', size: 34, t: 0, ring: false });
             updateHud();
             break;
           }
@@ -714,7 +765,10 @@ function step(dt: number) {
             h.glow = 1;
             delivered++;
             sound.score();
-            sparkle(h.cx, ct - 6, 22, ['#ffd34d', '#ffffff', '#7dff9a', '#ff7a7a']);
+            sparkle(h.cx, ct - 6, 46, ['#ffd34d', '#ffffff', '#7dff9a', '#ff7a7a', '#6ec6ff']);
+            pops.push({ x: h.cx, y: ct - 20, text: 'Delivered!', color: '#7dff9a', size: 36, t: 0, ring: true });
+            flash = 1;
+            pulseHud();
             if (Math.random() < 0.6) say = { text: ['Ho ho ho!', 'Merry Christmas!', 'Nice one!', 'Ho ho!'][Math.floor(Math.random() * 4)], t: 1.2 };
             updateHud();
             break;
@@ -726,6 +780,7 @@ function step(dt: number) {
             p.t = 0;
             p.vy = -220;
             p.vx = (p.x < h.cx ? -1 : 1) * 70;
+            pops.push({ x: p.x, y: p.y - 24, text: 'Missed!', color: '#ffb4b4', size: 26, t: 0, ring: false });
             sound.thud();
             break;
           }
@@ -735,6 +790,7 @@ function step(dt: number) {
           p.t = 0;
           p.vy = -140;
           p.y = G - 8;
+          pops.push({ x: p.x, y: G - 40, text: 'Missed!', color: '#ffb4b4', size: 26, t: 0, ring: false });
           sound.thud();
         }
       } else if (p.state === 'bounce') {
@@ -795,9 +851,15 @@ function loop(now: number) {
 function hudHtml() {
   return `<div class="pill" id="lv">Level ${level}</div><div class="pill" id="hs">🏠 ${delivered}/${houses.length ? niceCount() : housesFor(level)}</div><div class="pill" id="sk">🎁 ${sack}</div><div class="sp"></div><button class="ibtn" data-act="menu" aria-label="Menu">☰</button>`;
 }
+let pulse = false;
+const pulseHud = () => (pulse = true);
 function updateHud() {
   const h = document.querySelector('.hud');
   if (h) h.innerHTML = hudHtml();
+  if (pulse) {
+    document.querySelector('#hs')?.classList.add('pulse');
+    pulse = false;
+  }
 }
 
 let menuOpen = false;
