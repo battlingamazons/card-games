@@ -93,6 +93,10 @@ interface Pop {
   ring: boolean;
 }
 let pops: Pop[] = [];
+/** Show one message at a time (the newest wins). */
+const showPop = (q: Pop) => {
+  pops = [q];
+};
 let flash = 0; // green wash after a delivery
 let naughtyHits = 0;
 const niceCount = () => houses.filter((h) => !h.naughty).length;
@@ -175,7 +179,7 @@ function resize() {
   H = ch / scale;
   G = H - 26;
   SX = Math.min(W * 0.3, 200);
-  SY = Math.max(108, Math.min(G - 250, H * 0.45));
+  SY = Math.max(108, G - 215); // always about the same height above the rooftops
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 200));
@@ -660,10 +664,13 @@ function render() {
     ctx.lineJoin = 'round';
     ctx.lineWidth = 7;
     ctx.strokeStyle = '#10204a';
-    const yy = q.y - q.t * 34;
-    ctx.strokeText(q.text, sx, yy);
+    // the words always appear in the same place on the screen, whichever chimney it was
+    const tall = H > W;
+    const mx = W * (tall ? 0.6 : 0.68);
+    const my = (tall ? SY - 110 : Math.min(H * 0.38, SY + 80)) - Math.min(q.t, 0.4) * 20;
+    ctx.strokeText(q.text, mx, my);
     ctx.fillStyle = q.color;
-    ctx.fillText(q.text, sx, yy);
+    ctx.fillText(q.text, mx, my);
     ctx.restore();
   }
   if (flash > 0) {
@@ -753,7 +760,7 @@ function step(dt: number) {
             sound.bad();
             sparkle(h.cx, ct - 6, 14, ['#555555', '#e53e3e', '#222222']);
             say = { text: 'Naughty list!', t: 1.4 };
-            pops.push({ x: h.cx, y: ct - 40, text: 'Coal! -1', color: '#ff6b6b', size: 34, t: 0, ring: false });
+            showPop({ x: h.cx, y: ct - 40, text: 'Coal! -1', color: '#ff6b6b', size: 34, t: 0, ring: false });
             updateHud();
             break;
           }
@@ -766,7 +773,7 @@ function step(dt: number) {
             delivered++;
             sound.score();
             sparkle(h.cx, ct - 6, 46, ['#ffd34d', '#ffffff', '#7dff9a', '#ff7a7a', '#6ec6ff']);
-            pops.push({ x: h.cx, y: ct - 20, text: 'Delivered!', color: '#7dff9a', size: 36, t: 0, ring: true });
+            showPop({ x: h.cx, y: ct - 20, text: 'Delivered!', color: '#7dff9a', size: 36, t: 0, ring: true });
             flash = 1;
             pulseHud();
             if (Math.random() < 0.6) say = { text: ['Ho ho ho!', 'Merry Christmas!', 'Nice one!', 'Ho ho!'][Math.floor(Math.random() * 4)], t: 1.2 };
@@ -780,7 +787,7 @@ function step(dt: number) {
             p.t = 0;
             p.vy = -220;
             p.vx = (p.x < h.cx ? -1 : 1) * 70;
-            pops.push({ x: p.x, y: p.y - 24, text: 'Missed!', color: '#ffb4b4', size: 26, t: 0, ring: false });
+            showPop({ x: p.x, y: p.y - 24, text: 'Missed!', color: '#ffb4b4', size: 26, t: 0, ring: false });
             sound.thud();
             break;
           }
@@ -790,7 +797,7 @@ function step(dt: number) {
           p.t = 0;
           p.vy = -140;
           p.y = G - 8;
-          pops.push({ x: p.x, y: G - 40, text: 'Missed!', color: '#ffb4b4', size: 26, t: 0, ring: false });
+          showPop({ x: p.x, y: G - 40, text: 'Missed!', color: '#ffb4b4', size: 26, t: 0, ring: false });
           sound.thud();
         }
       } else if (p.state === 'bounce') {
