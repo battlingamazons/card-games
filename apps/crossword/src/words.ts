@@ -515,6 +515,87 @@ WALNUT|Brain-shaped nut
 WINDOW|Glass in the wall
 WINTER|Coldest season
 WONDER|Marvel
+// two-letter answers: US state abbreviations and chemical element symbols
+AL|Alabama abbr.|
+AK|Alaska abbr.|
+AZ|Arizona abbr.|
+AR|Arkansas abbr.|
+CA|California abbr.|
+CO|Colorado abbr.|
+CT|Conn. abbr.|
+DE|Delaware abbr.|
+FL|Florida abbr.|
+GA|Georgia abbr.|
+HI|Hawaii abbr.|
+ID|Idaho abbr.|
+IL|Illinois abbr.|
+IN|Indiana abbr.|
+IA|Iowa abbr.|
+KS|Kansas abbr.|
+KY|Kentucky abbr.|
+LA|Louisiana abbr.|
+ME|Maine abbr.|
+MD|Maryland abbr.|
+MA|Mass. abbr.|
+MI|Michigan abbr.|
+MN|Minnesota abbr.|
+MS|Miss. abbr.|
+MO|Missouri abbr.|
+MT|Montana abbr.|
+NE|Nebraska abbr.|
+NV|Nevada abbr.|
+NH|New Hampshire abbr.|
+NJ|New Jersey abbr.|
+NM|New Mexico abbr.|
+NY|New York abbr.|
+NC|North Carolina abbr.|
+ND|North Dakota abbr.|
+OH|Ohio abbr.|
+OK|Oklahoma abbr.|
+OR|Oregon abbr.|
+PA|Penn. abbr.|
+RI|Rhode Island abbr.|
+SC|South Carolina abbr.|
+SD|South Dakota abbr.|
+TN|Tennessee abbr.|
+TX|Texas abbr.|
+UT|Utah abbr.|
+VT|Vermont abbr.|
+VA|Virginia abbr.|
+WA|Washington abbr.|
+WV|West Virginia abbr.|
+WI|Wisconsin abbr.|
+WY|Wyoming abbr.|
+HE|Helium symbol|
+LI|Lithium symbol|
+BE|Beryllium symbol|
+NA|Sodium symbol|
+MG|Magnesium symbol|
+SI|Silicon symbol|
+CL|Chlorine symbol|
+FE|Iron symbol|
+NI|Nickel symbol|
+CU|Copper symbol|
+ZN|Zinc symbol|
+BR|Bromine symbol|
+KR|Krypton symbol|
+AG|Silver symbol|
+SN|Tin symbol|
+XE|Xenon symbol|
+BA|Barium symbol|
+PT|Platinum symbol|
+AU|Gold symbol|
+HG|Mercury symbol|
+PB|Lead symbol|
+RA|Radium symbol|
+RN|Radon symbol|
+TI|Titanium symbol|
+CR|Chromium symbol|
+SR|Strontium symbol|
+CS|Cesium symbol|
+GE|Germanium symbol|
+SE|Selenium symbol|
+ZR|Zirconium symbol|
 `;
 
 export interface Word {
@@ -528,7 +609,7 @@ export const WORDS: Word[] = [];
 for (const line of RAW.split('\n')) {
   if (!line.trim()) continue;
   const [w, clue, pic] = line.split('|');
-  if (!/^[A-Z]{3,6}$/.test(w) || seen.has(w)) continue;
+  if (!/^[A-Z]{2,6}$/.test(w) || seen.has(w)) continue;
   if (!clue && !pic) continue;
   seen.add(w);
   WORDS.push({ word: w, clue: clue ?? '', pic: pic ?? '' });
